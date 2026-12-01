@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the single admin account may read or write.
+    // Others cannot register this email because it already exists.
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == "admin@visualaid.local";
+    }
+  }
+}

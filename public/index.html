@@ -1,0 +1,1115 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Visual Aid</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
+<style>
+/* Layout: one column. Filter bar on top, a ruled doctor list below, products unfold under the chosen doctor, slides open in a dark full-screen stage. Surgical green on cool paper. */
+:root{
+  --bg:#F1F4F2; --surface:#FFFFFF; --ink:#13211C; --muted:#56675F; --line:#D8E0DB;
+  --accent:#0B6B57; --accent-ink:#FFFFFF; --soft:#E3F0EB;
+  --danger:#B3261E; --danger-soft:#FBE9E7; --warn:#8A4B0B; --warn-soft:#FBF0DF;
+  --stage-bg:#0A0F0D; --stage-ink:#F2F6F4; --stage-line:rgba(255,255,255,.22); --stage-fill:rgba(255,255,255,.1);
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:12px; --r-sm:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1411; --surface:#131E1A; --ink:#E7EFEB; --muted:#95A89F; --line:#243530;
+    --accent:#4FD1B0; --accent-ink:#04211A; --soft:#173229;
+    --danger:#FF9C93; --danger-soft:#3A1B18; --warn:#F2B16B; --warn-soft:#38280F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1411; --surface:#131E1A; --ink:#E7EFEB; --muted:#95A89F; --line:#243530;
+  --accent:#4FD1B0; --accent-ink:#04211A; --soft:#173229;
+  --danger:#FF9C93; --danger-soft:#3A1B18; --warn:#F2B16B; --warn-soft:#38280F;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html.locked{overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:where(a,button,input,select,label):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-block:20px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font:700 24px/1.1 var(--font-display);letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:13px}
+.mark .a{fill:var(--accent);opacity:.35}
+.mark .b{fill:var(--accent)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.tabs a{padding:7px 18px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+
+.logindlg{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(340px,92vw);background:var(--surface);color:var(--ink)}
+.logindlg::backdrop{background:rgba(0,0,0,.45)}
+.logindlg h2{margin:0 0 12px;font-family:var(--font-display);font-size:20px}
+.logindlg label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.logindlg input{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.lgerr{color:var(--danger);font-size:13px;margin:0 0 10px}
+.lgrow{display:flex;justify-content:flex-end;gap:8px}
+.authbox{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.note{margin-bottom:16px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--warn-soft);color:var(--warn);font-size:14px}
+.note a{color:inherit;font-weight:700}
+
+/* shared controls */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.in{height:44px;width:100%;min-width:0;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn.sm{height:34px;padding:0 14px;font-size:13px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.danger,.mini.danger{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{color:var(--muted);font-size:13px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.filebtn{position:relative;display:inline-flex}
+.filebtn input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+input[type=file]{max-width:100%;font-size:14px}
+input[type=file]::file-selector-button{margin-right:10px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
+
+/* find view */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;align-items:end}
+.filters .actions{display:flex;gap:8px}
+.filters .actions .btn{flex:1}
+.count{margin:16px 2px 8px;color:var(--muted);font-size:14px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr) 150px;gap:8px 16px;align-items:center;padding:14px 16px}
+.list-head{background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rows{list-style:none;margin:0;padding:0}
+.row+.row{border-top:1px solid var(--line)}
+.cell{min-width:0;overflow-wrap:anywhere}
+.name{font-weight:600}
+.act .btn{width:100%}
+.panel{background:var(--soft);border-top:1px solid var(--line);padding:16px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+.panel-head h3{font:700 16px/1.3 var(--font-display)}
+.muted{color:var(--muted);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tile .cover{display:block;aspect-ratio:4/3;max-width:100%;background:var(--line);overflow:hidden}
+.tile .cover img{display:block;width:100%;height:100%;object-fit:cover}
+.tile .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 28px var(--font-display);color:var(--muted)}
+.tile .meta{display:flex;flex-direction:column;padding:10px 12px;gap:2px}
+.tile .pname{font-weight:600;overflow-wrap:anywhere}
+.tile .pcount{font-size:13px;color:var(--muted)}
+
+/* settings */
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;margin-bottom:16px}
+.seg button{border:0;background:transparent;padding:7px 18px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card h2{font:700 18px/1.3 var(--font-display);margin-bottom:4px}
+.card>.hint{margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;align-items:end}
+.list-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+.list-bar .in{max-width:280px}
+.drow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.status{margin-bottom:16px;padding:10px 14px;border-radius:var(--r-sm);background:var(--soft);color:var(--accent);font-weight:600}
+.pcard .pc-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 16px;margin-bottom:8px}
+.pcard .pc-head .field{flex:1 1 220px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.thumb{width:112px;margin:0}
+.thumb img{display:block;width:112px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--line)}
+.thumb figcaption{display:flex;align-items:center;gap:4px;margin-top:6px}
+.thumb .fname{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idx{min-width:16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini{height:28px;min-width:28px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:13px;cursor:pointer}
+.mini:disabled{opacity:.4;cursor:default}
+.mini.rm{margin-left:auto}
+.prow{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
+.prow-head{display:flex;gap:8px;align-items:center}
+.sub{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.sub h3{font:700 15px/1.3 var(--font-display);margin-bottom:8px}
+.dwrap+.dwrap,.dwrap:not(:first-child){border-top:1px solid var(--line)}
+.dwrap .drow{border-top:0}
+.mgr{background:var(--soft);border-radius:var(--r-sm);padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:12px}
+.mgr .pcard{background:var(--surface)}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:700}
+
+@media (max-width:720px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .list-head{display:none}
+  .name{font-size:17px}
+  .cell[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .drow{grid-template-columns:minmax(0,1fr)}
+  .tag{display:none}
+}
+
+/* slideshow stage: always dark, whatever the page theme */
+.stage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--stage-bg);color:var(--stage-ink);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.st-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.st-titles{min-width:0}
+.st-titles h2{font:700 20px/1.2 var(--font-display);overflow-wrap:anywhere}
+.st-titles p{font-size:13px;opacity:.7}
+.st-actions{display:flex;gap:8px;flex-shrink:0}
+.sbtn{height:38px;padding:0 16px;border:1px solid var(--stage-line);border-radius:999px;background:var(--stage-fill);color:var(--stage-ink);font-weight:600;font-size:14px;cursor:pointer}
+.stage :focus-visible{outline-color:var(--stage-ink)}
+.st-body{position:relative;flex:1;min-height:0;display:flex}
+.reel{flex:1;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 12px}
+.slide img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:48px;height:48px;border-radius:50%;border:1px solid var(--stage-line);background:rgba(10,15,13,.6);color:var(--stage-ink);font-size:28px;line-height:1;cursor:pointer}
+.nav.prev{left:12px}
+.nav.next{right:12px}
+.nav:disabled{opacity:.25;cursor:default}
+.st-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:8px 16px 12px;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;justify-content:center}
+.dot{width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}
+.dot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--stage-ink);opacity:.35}
+.dot[aria-current="true"]::after{opacity:1}
+
+.toast{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;justify-content:center;pointer-events:none;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.toast-in{max-width:520px;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.toast.on .toast-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .tile:hover{transform:none}
+}
+</style>
+
+<div id="app" class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect class="a" x="2" y="7" width="20" height="16" rx="4"/><rect class="b" x="9" y="10" width="20" height="16" rx="4"/></svg>
+      <div>
+        <h1>Visual Aid</h1>
+        <p class="tag">Doctor list and product slides for field visits</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections" hidden>
+      <a id="tFind" href="#find">Doctors</a>
+      <a id="tManage" href="#manage">Settings</a>
+    </nav>
+    <div class="authbox"><span id="authWho"></span><button id="authBtn" class="btn ghost sm" type="button">Sign in</button></div>
+  </header>
+  <dialog id="loginDlg" class="logindlg">
+    <form id="loginForm" method="dialog" autocomplete="on">
+      <h2>Admin login</h2>
+      <label>Username<input id="lgUser" name="username" autocomplete="username" autocapitalize="none" required></label>
+      <label>Password<input id="lgPass" name="password" type="password" autocomplete="current-password" required></label>
+      <p id="lgErr" class="lgerr" role="alert" hidden></p>
+      <div class="lgrow"><button type="button" id="lgCancel" class="btn ghost sm">Cancel</button><button type="submit" id="lgGo" class="btn primary sm">Log in</button></div>
+    </form>
+  </dialog>
+
+  <main>
+    <section id="vFind">
+      <div id="note" class="note" hidden></div>
+      <form id="filterForm" class="filters card" autocomplete="off">
+        <div class="field"><label for="fName">Doctor name</label><select id="fName" class="in"></select></div>
+        <div class="field"><label for="fQual">Qualification</label><select id="fQual" class="in"></select></div>
+        <div class="field"><label for="fPlace">Place</label><select id="fPlace" class="in"></select></div>
+        <div class="actions">
+          <button class="btn primary" type="submit">Search</button>
+          <button class="btn ghost" type="button" id="fReset">Reset</button>
+        </div>
+      </form>
+      <p id="count" class="count" aria-live="polite"></p>
+      <div id="results"></div>
+    </section>
+
+    <section id="vManage" hidden>
+      <div id="mGate" class="card empty" hidden></div>
+      <div id="mBody" hidden>
+        <div id="pStatus" class="status" role="status" hidden></div>
+        <div id="mDocs" class="stack">
+          <form id="addDocForm" class="card" autocomplete="off">
+            <h2>Add a doctor</h2>
+            <p class="hint">One doctor at a time. To add many, use the CSV import below. Products you add here belong to this doctor only.</p>
+            <div class="form-grid">
+              <div class="field"><label for="aName">Name</label><input id="aName" class="in" type="text" placeholder="Dr. A. Kumar"></div>
+              <div class="field"><label for="aQual">Qualification</label><input id="aQual" class="in" type="text" placeholder="MBBS, MD"></div>
+              <div class="field"><label for="aPlace">Place</label><input id="aPlace" class="in" type="text" placeholder="City or town"></div>
+              </div>
+            <div class="sub">
+              <h3>Products for this doctor <span class="muted">(optional)</span></h3>
+              <p class="hint" style="margin-bottom:10px">Slides play in file-name order, so name files 1, 2, 3 and so on. Large photos are resized before upload. You can also add products later from the doctor's row below.</p>
+              <div id="aProds" class="stack" style="gap:12px"></div>
+              <div class="btnrow" style="margin-top:12px">
+                <button class="btn ghost sm" type="button" id="aAddProd">+ Add a product</button>
+              </div>
+            </div>
+            <div class="btnrow" style="margin-top:16px"><button class="btn primary" type="submit" id="aSave">Add doctor</button></div>
+          </form>
+
+          <div class="card">
+            <h2>Import doctors from a CSV file</h2>
+            <p class="hint">Three columns: Name, Qualification, Place. A header row is optional. In Excel, use Save As and choose CSV. Doctors already in your list are skipped.</p>
+            <input id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv">
+            <div id="csvOut" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <h2>Your doctors <span id="dCount" class="muted"></span></h2>
+            <div class="list-bar">
+              <input id="dFilter" class="in" type="search" placeholder="Filter this list" aria-label="Filter your doctors">
+              <div id="dTools" class="btnrow"></div>
+            </div>
+            <div id="dList"></div>
+          </div>
+          <div id="legacy"></div>
+        </div>
+
+            </section>
+  </main>
+</div>
+
+<div id="stage" class="stage" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <div class="st-bar">
+    <div class="st-titles"><h2 id="stTitle"></h2><p id="stSub"></p></div>
+    <div class="st-actions">
+      <button type="button" class="sbtn" id="stFs">Full screen</button>
+      <button type="button" class="sbtn" id="stClose">Close</button>
+    </div>
+  </div>
+  <div class="st-body">
+    <button type="button" class="nav prev" id="stPrev" aria-label="Previous slide">&#8249;</button>
+    <div class="reel" id="reel"></div>
+    <button type="button" class="nav next" id="stNext" aria-label="Next slide">&#8250;</button>
+  </div>
+  <div class="st-foot"><span id="stCount" aria-live="polite"></span><div id="stDots" class="dots"></div></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"><div class="toast-in"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const byName = (a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
+  const uniq = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // Builds DOM with textContent only, so stored data is never parsed as markup.
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "dataset") Object.assign(el.dataset, v);
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, "");
+      else el.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.firstElementChild.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("on"), 4200);
+  }
+
+  // Two-step delete: the first press arms the button, the second confirms.
+  function confirmButton(label, armedLabel, fn, cls) {
+    let armed = false, timer;
+    const b = h("button", { type: "button", class: cls, text: label });
+    const disarm = () => { armed = false; clearTimeout(timer); b.textContent = label; b.classList.remove("danger"); };
+    b.addEventListener("click", () => {
+      if (!armed) {
+        armed = true; b.textContent = armedLabel; b.classList.add("danger");
+        timer = setTimeout(disarm, 4000);
+        return;
+      }
+      disarm(); fn(b);
+    });
+    b.addEventListener("blur", () => { if (armed) disarm(); });
+    return b;
+  }
+
+  /* ---------- sample data (shown until real data exists) ---------- */
+  function sampleSlide(p, i, n) {
+    const titles = ["Overview", "How it works", "Dosing at a glance", "Key points"];
+    const bg = "hsl(" + p.hue + " 38% 16%)", mid = "hsl(" + p.hue + " 45% 26%)",
+      ac = "hsl(" + p.hue + " 75% 72%)", tx = "hsl(0 0% 96%)";
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Helvetica, Arial, sans-serif">' +
+      '<rect width="1280" height="800" fill="' + bg + '"/>' +
+      '<circle cx="' + (1120 - i * 70) + '" cy="690" r="360" fill="' + mid + '"/>' +
+      '<g transform="rotate(' + (-32 + i * 14) + ' 930 330)"><rect x="790" y="270" width="280" height="120" rx="60" fill="' + ac + '"/>' +
+      '<path d="M850 270H930V390H850a60 60 0 0 1 0-120z" fill="' + tx + '"/></g>' +
+      '<text x="80" y="120" fill="' + ac + '" font-size="28" font-weight="700" letter-spacing="4">' + esc(p.area.toUpperCase()) + '</text>' +
+      '<text x="80" y="250" fill="' + tx + '" font-size="84" font-weight="700">' + esc(p.name) + '</text>' +
+      '<text x="80" y="340" fill="' + tx + '" font-size="44">' + titles[i % titles.length] + '</text>' +
+      '<rect x="80" y="420" width="520" height="14" rx="7" fill="' + tx + '" opacity=".35"/>' +
+      '<rect x="80" y="460" width="440" height="14" rx="7" fill="' + tx + '" opacity=".35"/>' +
+      '<rect x="80" y="500" width="480" height="14" rx="7" fill="' + tx + '" opacity=".35"/>' +
+      '<text x="80" y="720" fill="' + tx + '" opacity=".7" font-size="26">Sample slide ' + (i + 1) + ' of ' + n + '. Upload your own images in Settings.</text></svg>';
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+  const SAMPLE_DOCTORS = [
+    ["Dr. Anitha Raghavan", "MBBS, MD (General Medicine)", "Chennai"],
+    ["Dr. Karthik Subramanian", "MBBS, DM (Cardiology)", "Madurai"],
+    ["Dr. Farah Siddiqui", "MBBS, MD (Pulmonology)", "Hyderabad"],
+    ["Dr. Joseph Mathew", "MBBS, MS (Orthopaedics)", "Kochi"],
+    ["Dr. Lakshmi Narayanan", "MBBS, DNB (Endocrinology)", "Chennai"],
+    ["Dr. Rohan Deshpande", "MBBS, MD (Paediatrics)", "Bengaluru"],
+    ["Dr. Priya Venkatesh", "MBBS, MD (General Medicine)", "Madurai"],
+    ["Dr. Imran Qureshi", "MBBS, DCH", "Hyderabad"]
+  ].map((r, i) => ({ id: "sample-d" + i, name: r[0], qual: r[1], place: r[2] }));
+  const SAMPLE_PRODUCTS = [
+    { name: "Cardivex 5", area: "Cardiology", hue: 350 },
+    { name: "Glucora MR", area: "Diabetes care", hue: 212 },
+    { name: "Respiro D", area: "Respiratory", hue: 168 },
+    { name: "Osteofit Plus", area: "Bone health", hue: 36 }
+  ].map((p, i) => ({ id: "sample-p" + i, name: p.name, images: [0, 1, 2, 3].map(k => sampleSlide(p, k, 4)) }));
+
+  /* ---------- state ---------- */
+  const S = {
+    view: "find", db: null, assets: null, capsReady: false, assetMap: {},
+    docs: null, prods: null, slow: false, dbError: false,
+    draft: { name: "", qual: "", place: "" }, applied: { name: "", qual: "", place: "" },
+    openDoc: null, editDoc: null, editVals: null, openMgr: null, newProds: [], dFilter: "", csv: null, newFiles: [], uploading: false
+  };
+  const canManage = () => !!(S.db && S.assets);
+  const docsSample = () => !(S.docs && S.docs.length);
+    const getDocs = () => docsSample() ? SAMPLE_DOCTORS : S.docs;
+  const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  const blobUrl = id => (S.assetMap && S.assetMap[id]) || BLANK;
+  const imgsOf = p => (p.imageIds || []).map(blobUrl);
+  const prodsOf = id => (S.prods || []).filter(p => p.doctorId === id);
+  // Products are per doctor. Sample doctors get their own sample products; real doctors only their own.
+  function productsFor(d) {
+    if (String(d.id).startsWith("sample-d")) {
+      const i = +String(d.id).slice(8);
+      return [SAMPLE_PRODUCTS[i % 4], SAMPLE_PRODUCTS[(i + 1) % 4]];
+    }
+    return prodsOf(d.id).map(p => ({ id: p.id, name: p.name, images: imgsOf(p) }));
+  }
+
+  /* ---------- find view ---------- */
+  function renderNote() {
+    const n = $("#note");
+    let kids = null;
+    if (S.dbError) kids = ["Your saved list could not be loaded, so sample data is shown."];
+    else if (docsSample()) {
+      kids = ["You are looking at sample doctors and products. Each doctor sees only their own products. ",
+        canManage() ? h("a", { href: "#manage", text: "Add your own in Settings." }) : null,
+        S.slow ? " Your saved data is taking a while to load." : null];
+    }
+    n.hidden = !kids;
+    if (kids) n.replaceChildren(...kids.filter(Boolean).map(k => k.nodeType ? k : document.createTextNode(k)));
+  }
+
+  function renderFilters() {
+    const docs = getDocs();
+    const sets = {
+      name: ["fName", "All doctors", uniq(docs.map(d => d.name))],
+      qual: ["fQual", "All qualifications", uniq(docs.map(d => d.qual))],
+      place: ["fPlace", "All places", uniq(docs.map(d => d.place))]
+    };
+    for (const k of Object.keys(sets)) {
+      const [id, label, opts] = sets[k];
+      for (const f of [S.draft, S.applied]) if (f[k] && !opts.includes(f[k])) f[k] = "";
+      const sel = $("#" + id);
+      const sig = opts.join("\u0001");
+      if (sel.dataset.sig !== sig) {
+        sel.dataset.sig = sig;
+        sel.replaceChildren(h("option", { value: "", text: label }), ...opts.map(v => h("option", { value: v, text: v })));
+      }
+      sel.value = S.draft[k];
+    }
+  }
+
+  const matches = (d, f) => (!f.name || d.name === f.name) && (!f.qual || d.qual === f.qual) && (!f.place || d.place === f.place);
+
+  function renderResults() {
+    const all = getDocs();
+    const list = all.filter(d => matches(d, S.applied));
+    if (S.openDoc && !all.some(d => d.id === S.openDoc)) S.openDoc = null;
+    const filtered = S.applied.name || S.applied.qual || S.applied.place;
+    $("#count").textContent = filtered ? plural(list.length, "doctor") + " found of " + all.length : plural(list.length, "doctor");
+    const box = $("#results");
+    if (!list.length) {
+      box.replaceChildren(h("div", { class: "list" }, h("div", { class: "empty" },
+        h("p", { text: "No doctors match this search." }),
+        h("p", { style: "margin-top:12px" }, h("button", { type: "button", class: "btn ghost sm", onclick: resetFilters, text: "Reset search" }))
+      )));
+      return;
+    }
+    box.replaceChildren(h("div", { class: "list" },
+      h("div", { class: "list-head cols", "aria-hidden": "true" }, h("span", { text: "Doctor" }), h("span", { text: "Qualification" }), h("span", { text: "Place" }), h("span", { text: "Products" })),
+      h("ul", { class: "rows" }, list.map(docRowEl))));
+  }
+
+  function docRowEl(d) {
+    const open = S.openDoc === d.id;
+    return h("li", { class: "row" + (open ? " open" : ""), dataset: { id: d.id } },
+      h("div", { class: "cols" },
+        h("div", { class: "cell name", text: d.name }),
+        h("div", { class: "cell", "data-label": "Qualification", text: d.qual || "—" }),
+        h("div", { class: "cell", "data-label": "Place", text: d.place || "—" }),
+        h("div", { class: "cell act" },
+          h("button", { type: "button", class: "btn primary sm", "aria-expanded": open ? "true" : "false", "aria-controls": "p-" + d.id, onclick: () => toggleDoc(d.id), text: open ? "Hide products" : "Fetch products" }))),
+      open ? productPanel(d) : null);
+  }
+
+  function toggleDoc(id) {
+    S.openDoc = S.openDoc === id ? null : id;
+    renderResults();
+    const row = document.querySelector('.row[data-id="' + CSS.escape(id) + '"]');
+    if (row) {
+      const b = row.querySelector(".act button");
+      if (b) b.focus({ preventScroll: true });
+      if (S.openDoc === id) row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+
+  function productPanel(d) {
+    const prods = productsFor(d);
+    return h("div", { class: "panel", id: "p-" + d.id },
+      h("div", { class: "panel-head" },
+        h("h3", { text: "Products for " + d.name }),
+        h("span", { class: "muted", text: plural(prods.length, "product") })),
+      prods.length ? h("div", { class: "tiles" }, prods.map(p => tileEl(p, d)))
+        : h("p", { class: "empty", text: canManage() ? "No products for this doctor yet. Add them in Settings." : "No products have been added for this doctor yet." }));
+  }
+
+  function tileEl(p, d) {
+    const n = p.images.length;
+    return h("button", { type: "button", class: "tile", onclick: () => openStage(p, d), "aria-label": "Open " + p.name + ", " + plural(n, "slide") },
+      h("span", { class: "cover" }, n ? h("img", { src: p.images[0], alt: "", loading: "lazy", decoding: "async" }) : h("span", { class: "ph", text: initials(p.name) })),
+      h("span", { class: "meta" }, h("span", { class: "pname", text: p.name }), h("span", { class: "pcount", text: plural(n, "slide") })));
+  }
+
+  function resetFilters() {
+    S.draft = { name: "", qual: "", place: "" };
+    S.applied = { name: "", qual: "", place: "" };
+    S.openDoc = null;
+    renderFilters(); renderResults();
+  }
+
+  $("#filterForm").addEventListener("submit", e => {
+    e.preventDefault();
+    S.applied = { name: $("#fName").value, qual: $("#fQual").value, place: $("#fPlace").value };
+    S.draft = Object.assign({}, S.applied);
+    S.openDoc = null;
+    renderResults();
+  });
+  for (const [id, k] of [["fName", "name"], ["fQual", "qual"], ["fPlace", "place"]]) {
+    $("#" + id).addEventListener("change", e => { S.draft[k] = e.target.value; });
+  }
+  $("#fReset").addEventListener("click", resetFilters);
+
+  /* ---------- slideshow stage ---------- */
+  const stage = $("#stage"), reel = $("#reel");
+  const st = { n: 0, idx: 0, lock: 0, raf: 0, last: null, dots: [] };
+
+  function paint() {
+    const i = st.idx;
+    const cur = st.slides[i];
+    if (cur) {
+      $("#stTitle").textContent = cur.prod.name;
+      $("#stSub").textContent = (st.d ? "For " + st.d.name + " · " : "") + (st.np > 1 ? "Product " + (cur.pi + 1) + " of " + st.np + " · " : "") + "slide " + (cur.k + 1) + " of " + cur.of;
+    }
+    $("#stCount").textContent = (i + 1) + " / " + st.n;
+    $("#stPrev").disabled = i <= 0;
+    $("#stNext").disabled = i >= st.n - 1;
+    st.dots.forEach((d, k) => { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(st.n - 1, i));
+    st.idx = i; st.lock = performance.now() + 450;
+    const s = reel.children[i];
+    if (s) s.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+    paint();
+  }
+  function openStage(p, d) {
+    if (!p.images.length) { toast("This product has no slides yet. Add images in Settings."); return; }
+    // One continuous strip: all of this doctor's products in order, starting at the one tapped.
+    const list = (d ? productsFor(d) : [p]).filter(x => x.images.length);
+    const slides = [];
+    list.forEach((x, pi) => x.images.forEach((src, k) => slides.push({ src, prod: x, pi, k, of: x.images.length })));
+    const start = Math.max(0, slides.findIndex(s => s.prod.id === p.id));
+    const n = slides.length;
+    st.last = document.activeElement; st.n = n; st.idx = start; st.slides = slides; st.d = d; st.np = list.length;
+    reel.replaceChildren(...slides.map((s, i) =>
+      h("div", { class: "slide", role: "group", "aria-roledescription": "slide", "aria-label": s.prod.name + ", slide " + (s.k + 1) + " of " + s.of },
+        h("img", { src: s.src, alt: s.prod.name + ", slide " + (s.k + 1), loading: Math.abs(i - start) < 4 ? "eager" : "lazy", decoding: "async", draggable: "false" }))));
+    st.dots = Array.from({ length: n }, (_, i) => h("button", { type: "button", class: "dot", "aria-label": "Go to slide " + (i + 1), onclick: () => go(i) }));
+    $("#stDots").replaceChildren(...st.dots);
+    $("#stDots").hidden = n < 2 || n > 24;
+    stage.hidden = false;
+    document.documentElement.classList.add("locked");
+    $("#app").inert = true;
+    st.lock = performance.now() + 450;
+    if (reel.children[start]) reel.children[start].scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+    paint();
+    $("#stClose").focus();
+  }
+  function closeStage() {
+    if (stage.hidden) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    stage.hidden = true;
+    document.documentElement.classList.remove("locked");
+    $("#app").inert = false;
+    reel.replaceChildren();
+    if (st.last && st.last.isConnected) st.last.focus({ preventScroll: true });
+  }
+  reel.addEventListener("scroll", () => {
+    if (performance.now() < st.lock) return;
+    cancelAnimationFrame(st.raf);
+    st.raf = requestAnimationFrame(() => {
+      const i = Math.max(0, Math.min(st.n - 1, Math.round(reel.scrollLeft / Math.max(1, reel.clientWidth))));
+      if (i !== st.idx) { st.idx = i; paint(); }
+    });
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (stage.hidden) return;
+    const s = reel.children[st.idx];
+    if (s) s.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+  });
+  $("#stPrev").addEventListener("click", () => go(st.idx - 1));
+  $("#stNext").addEventListener("click", () => go(st.idx + 1));
+  $("#stClose").addEventListener("click", closeStage);
+  document.addEventListener("keydown", e => {
+    if (stage.hidden) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(st.idx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(st.idx - 1); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(st.n - 1); }
+    else if (e.key === "Escape" && !document.fullscreenElement) { e.preventDefault(); closeStage(); }
+  });
+  const fsBtn = $("#stFs");
+  if (!document.fullscreenEnabled) fsBtn.hidden = true;
+  fsBtn.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen(); else await stage.requestFullscreen();
+    } catch (e) { toast("Full screen is not available here."); }
+  });
+  document.addEventListener("fullscreenchange", () => { fsBtn.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+
+  /* ---------- error text ---------- */
+  function dbMsg(e) {
+    const c = e && e.code;
+    if (c === "permission-denied") return "Not allowed. Sign in with an editor account.";
+    if (c === "quota_exceeded") return "Storage is full. Delete something and try again.";
+    if (c === "invalid_argument") return "Could not save. Only editors can change this data.";
+    if (c === "revoked" || c === "not_granted") return "Saving is not available right now.";
+    return "Could not save. Try again in a moment.";
+  }
+  function uploadMsg(e) {
+    const c = e && e.code;
+    if (c === "too_large") return "One of the images is too large to upload.";
+    if (c === "unsupported_type") return "Use PNG, JPEG, WebP, GIF or SVG images.";
+    if (c === "quota_or_state") return "Image storage is full.";
+    if (c === "rate_limited") return "Too many uploads at once. Wait a moment and try again.";
+    return "Upload failed. Try again in a moment.";
+  }
+
+  /* ---------- settings: shared helpers ---------- */
+  function setView() {
+    const v = location.hash === "#manage" ? "manage" : "find";
+    S.view = v;
+    $("#vFind").hidden = v !== "find";
+    $("#vManage").hidden = v !== "manage";
+    $("#tFind").setAttribute("aria-current", v === "find" ? "page" : "false");
+    $("#tManage").setAttribute("aria-current", v === "manage" ? "page" : "false");
+    renderManage();
+    window.scrollTo(0, 0);
+  }
+  function renderManage() {
+    const can = canManage();
+    $("#tabs").hidden = !can;
+    if (S.view !== "manage") return;
+    $("#mGate").hidden = can;
+    $("#mBody").hidden = !can;
+    if (!can) $("#mGate").textContent = S.capsReady ? "Sign in with an editor account to manage doctors and slides." : "Loading…";
+  }
+  async function addWithRetry(col, data) {
+    try { return await col.add(data); }
+    catch (e) {
+      if (e && (e.code === "resource-exhausted" || e.code === "unavailable")) { await sleep(1200); return col.add(data); }
+      throw e;
+    }
+  }
+  async function pool(items, n, fn) {
+    const q = items.slice();
+    await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()); }));
+  }
+
+  /* ---------- settings: doctors ---------- */
+  const UP = /^(too_large|unsupported_type|quota_or_state|rate_limited|store_unavailable|upstream)/;
+  const errMsg = e => (e && UP.test(e.code || "")) ? uploadMsg(e) : (e && e.code ? dbMsg(e) : uploadMsg(e));
+  const isImg = f => /^image\//.test(f.type) || EXT[(f.name.split(".").pop() || "").toLowerCase()];
+
+  // Product rows inside the "Add a doctor" form
+  function renderNewProds() {
+    $("#aProds").replaceChildren(...S.newProds.map((r, i) => {
+      const nameIn = h("input", { class: "in", type: "text", placeholder: "Product name", value: r.name, "aria-label": "Product " + (i + 1) + " name" });
+      nameIn.addEventListener("input", () => { r.name = nameIn.value; });
+      const prev = h("div", { class: "thumbs" });
+      const paint = () => prev.replaceChildren(...r.files.map((f, k) => h("figure", { class: "thumb" },
+        h("img", { src: URL.createObjectURL(f), alt: "", onload: e => URL.revokeObjectURL(e.target.src) }),
+        h("figcaption", {}, h("span", { class: "idx", text: String(k + 1) }), h("span", { class: "fname", text: f.name })))));
+      const fileIn = h("input", { type: "file", accept: "image/*", multiple: true, "aria-label": "Slide images for product " + (i + 1) });
+      fileIn.addEventListener("change", () => { r.files = sortFiles([...fileIn.files].filter(isImg)); paint(); });
+      paint();
+      return h("div", { class: "prow" },
+        h("div", { class: "prow-head" }, nameIn,
+          h("button", { type: "button", class: "btn ghost sm", text: "Remove", onclick: () => { S.newProds.splice(i, 1); renderNewProds(); } })),
+        fileIn, prev);
+    }));
+  }
+  $("#aAddProd").addEventListener("click", () => { S.newProds.push({ name: "", files: [] }); renderNewProds(); const l = $("#aProds").querySelectorAll("input.in"); if (l.length) l[l.length - 1].focus(); });
+
+  async function createProduct(doctorId, name, files) {
+    const ids = await uploadAll(files);
+    try { await S.db.collection("products").add({ doctorId, name, imageIds: ids, createdAt: Date.now() }); }
+    catch (err) { await Promise.allSettled(ids.map(id => S.assets.delete(id))); throw err; }
+  }
+
+  $("#addDocForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!canManage()) return;
+    if (S.uploading) { toast("Wait for the current upload to finish."); return; }
+    const name = $("#aName").value.trim(), qual = $("#aQual").value.trim(), place = $("#aPlace").value.trim();
+    if (!name) { toast("Enter the doctor's name."); $("#aName").focus(); return; }
+    if ((S.docs || []).some(d => docKey(d) === docKey({ name, place }))) { toast("A doctor with this name and place is already in your list."); return; }
+    const rows = S.newProds.filter(r => r.name.trim() || r.files.length);
+    for (const r of rows) {
+      if (!r.name.trim()) { toast("Give every product a name, or remove it."); return; }
+      if (!r.files.length) { toast("Choose at least one slide image for " + r.name.trim() + "."); return; }
+    }
+    const btn = $("#aSave"); btn.disabled = true; S.uploading = true;
+    try {
+      const ref = await S.db.collection("doctors").add({ name, qual, place, createdAt: Date.now() });
+      const failed = [];
+      for (const r of rows) { try { await createProduct(ref.id, r.name.trim(), r.files); } catch (err) { failed.push(r.name.trim()); } }
+      e.target.reset(); S.newProds = []; renderNewProds(); $("#aName").focus();
+      if (failed.length) { S.openMgr = ref.id; renderDocList(); toast("Doctor added, but these products could not be saved: " + failed.join(", ") + ". Add them again from the doctor's row."); }
+      else toast(rows.length ? "Doctor added with " + plural(rows.length, "product") + "." : "Doctor added.");
+    } catch (err) { toast(errMsg(err)); }
+    finally { btn.disabled = false; S.uploading = false; setStatus(""); }
+  });
+
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, "");
+    const first = text.split(/\r?\n/, 1)[0] || "";
+    const delim = [",", "\t", ";"].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === delim) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; rows.push(row); row = []; }
+      else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(s => s.trim())).filter(r => r.some(Boolean));
+  }
+  function parseDoctors(text) {
+    const rows = parseCSV(text);
+    if (!rows.length) return [];
+    // Only treat row 1 as a header when its cells are header words, so "Dr. A. Kumar" is never mistaken for one.
+    const head = rows[0].map(s => s.toLowerCase().replace(/[^a-z ]/g, "").trim());
+    const find = re => head.findIndex(s => re.test(s));
+    let iN = find(/^(doctor|doctor name|dr|dr name|name)$/), iQ = find(/^(qualification|qualifications|degree|education)$/), iP = find(/^(place|city|location|town|area|hospital|clinic)$/);
+    let start = 1;
+    if (iN < 0 && iQ < 0 && iP < 0) { iN = 0; iQ = 1; iP = 2; start = 0; }
+    else if (iN < 0) iN = 0;
+    return rows.slice(start).map(r => ({
+      name: r[iN] || "", qual: iQ >= 0 ? r[iQ] || "" : "", place: iP >= 0 ? r[iP] || "" : ""
+    })).filter(r => r.name);
+  }
+  const docKey = d => ((d.name || "") + "|" + (d.place || "")).toLowerCase().replace(/\s+/g, " ");
+
+  function renderCsv(progress) {
+    const out = $("#csvOut");
+    if (!S.csv) { out.replaceChildren(); return; }
+    const c = S.csv;
+    if (progress) { out.replaceChildren(h("p", { class: "status", style: "margin-top:12px", text: progress })); return; }
+    out.replaceChildren(h("div", { style: "margin-top:12px" },
+      h("p", { text: "Found " + plural(c.total, "doctor") + " in " + c.name + ". " + c.fresh.length + " new, " + c.dupes + " already in your list." }),
+      h("div", { class: "btnrow", style: "margin-top:10px" },
+        c.fresh.length ? h("button", { type: "button", class: "btn primary sm", onclick: importCsv, text: "Import " + plural(c.fresh.length, "doctor") }) : null,
+        h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.csv = null; renderCsv(); }, text: c.fresh.length ? "Cancel" : "Close" }))));
+  }
+  $("#csvFile").addEventListener("change", async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const rows = parseDoctors(await f.text());
+      const have = new Set((S.docs || []).map(docKey)), seen = new Set(), fresh = [];
+      let dupes = 0;
+      for (const r of rows) {
+        const k = docKey(r);
+        if (have.has(k) || seen.has(k)) { dupes++; continue; }
+        seen.add(k); fresh.push(r);
+      }
+      S.csv = { name: f.name, total: rows.length, fresh, dupes };
+      if (!rows.length) toast("No doctors found in that file. Check the columns.");
+    } catch (err) { toast("Could not read that file."); }
+    e.target.value = "";
+    renderCsv();
+  });
+  async function importCsv() {
+    if (!canManage() || !S.csv) return;
+    const rows = S.csv.fresh, col = S.db.collection("doctors");
+    let done = 0, failed = 0;
+    renderCsv("Importing 0 of " + rows.length + "…");
+    await pool(rows, 4, async r => {
+      try { await addWithRetry(col, Object.assign({}, r, { createdAt: Date.now() })); } catch (e) { failed++; }
+      done++;
+      renderCsv("Importing " + done + " of " + rows.length + "…");
+    });
+    S.csv = null; renderCsv();
+    toast(failed ? (rows.length - failed) + " added, " + failed + " could not be saved." : plural(rows.length, "doctor") + " added.");
+  }
+
+  // Deleting a doctor also deletes that doctor's products and their slide images.
+  async function removeDoctor(d) {
+    const ps = prodsOf(d.id);
+    for (const p of ps) await S.db.doc("products/" + p.id).delete();
+    await S.db.doc("doctors/" + d.id).delete();
+    await Promise.allSettled(ps.flatMap(p => (p.imageIds || []).map(id => S.assets.delete(id))));
+  }
+  async function deleteDoctor(d) {
+    try { await removeDoctor(d); toast("Doctor and their products deleted."); } catch (e) { toast(dbMsg(e)); }
+  }
+  async function deleteAllDoctors() {
+    let failed = 0;
+    await pool((S.docs || []).slice(), 3, async d => { try { await removeDoctor(d); } catch (e) { failed++; } });
+    toast(failed ? "Some doctors could not be deleted." : "All doctors and their products deleted.");
+  }
+  async function saveDoctor(d) {
+    const name = $("#ed-name").value.trim(), qual = $("#ed-qual").value.trim(), place = $("#ed-place").value.trim();
+    if (!name) { toast("Name cannot be empty."); return; }
+    try { await S.db.doc("doctors/" + d.id).update({ name, qual, place }); S.editDoc = null; S.editVals = null; renderDocList(); toast("Saved."); }
+    catch (e) { toast(dbMsg(e)); }
+  }
+
+  function docRow(d) {
+    if (S.editDoc === d.id) {
+      const v = S.editVals && S.editVals.id === d.id ? S.editVals : d;
+      const mk = (id, label, val) => h("div", { class: "field" }, h("label", { for: id, text: label }), h("input", { id, class: "in", type: "text", value: val || "" }));
+      return h("form", { class: "drow", onsubmit: e => { e.preventDefault(); saveDoctor(d); } },
+        mk("ed-name", "Name", v.name), mk("ed-qual", "Qualification", v.qual), mk("ed-place", "Place", v.place),
+        h("div", { class: "btnrow" },
+          h("button", { type: "submit", class: "btn primary sm", text: "Save" }),
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.editDoc = null; S.editVals = null; renderDocList(); }, text: "Cancel" })));
+    }
+    const n = prodsOf(d.id).length, open = S.openMgr === d.id;
+    return h("div", { class: "dwrap" },
+      h("div", { class: "drow" },
+        h("div", { class: "cell name" }, d.name, h("span", { class: "pill", text: plural(n, "product") })),
+        h("div", { class: "cell", "data-label": "Qualification", text: d.qual || "—" }),
+        h("div", { class: "cell", "data-label": "Place", text: d.place || "—" }),
+        h("div", { class: "btnrow" },
+          h("button", { type: "button", class: "btn primary sm", "aria-expanded": open ? "true" : "false", text: open ? "Hide products" : "Products", onclick: () => { S.openMgr = open ? null : d.id; renderDocList(); } }),
+          h("button", { type: "button", class: "btn ghost sm", text: "Edit", onclick: () => { S.editDoc = d.id; S.editVals = null; renderDocList(); const i = $("#ed-name"); if (i) i.focus(); } }),
+          confirmButton("Delete", n ? "Delete doctor + " + plural(n, "product") + "?" : "Confirm delete", () => deleteDoctor(d), "btn ghost sm"))),
+      open ? mgrPanel(d) : null);
+  }
+
+  // Per-doctor product manager: these products belong to this doctor only.
+  function mgrPanel(d) {
+    const ps = prodsOf(d.id);
+    const nameIn = h("input", { class: "in", type: "text", placeholder: "Product name", "aria-label": "New product name for " + d.name });
+    const fileIn = h("input", { type: "file", accept: "image/*", multiple: true, "aria-label": "Slide images for the new product" });
+    const save = h("button", { type: "button", class: "btn primary sm", text: "Save product" });
+    save.addEventListener("click", async () => {
+      const name = nameIn.value.trim(), files = sortFiles([...fileIn.files].filter(isImg));
+      if (!name) { toast("Enter a product name."); nameIn.focus(); return; }
+      if (!files.length) { toast("Choose at least one slide image."); return; }
+      if (S.uploading) { toast("Wait for the current upload to finish."); return; }
+      S.uploading = true; save.disabled = true;
+      try { await createProduct(d.id, name, files); nameIn.value = ""; fileIn.value = ""; toast("Product saved for " + d.name + "."); }
+      catch (err) { toast(errMsg(err)); }
+      finally { S.uploading = false; save.disabled = false; setStatus(""); }
+    });
+    return h("div", { class: "mgr" },
+      h("h3", { class: "lbl", text: "Products for " + d.name }),
+      ps.length ? ps.map(prodCard) : h("p", { class: "hint", text: "No products yet. Add the first one below." }),
+      h("div", { class: "prow" }, h("div", { class: "lbl", text: "Add a product" }), nameIn, fileIn,
+        h("div", { class: "btnrow" }, save)));
+  }
+
+  // Products saved by the earlier version (not linked to any doctor): assign or delete.
+  function renderLegacy() {
+    const docs = S.docs || [];
+    const old = (S.prods || []).filter(p => !docs.some(d => d.id === p.doctorId));
+    const box = $("#legacy");
+    if (!old.length || !docs.length) { box.replaceChildren(); return; }
+    box.replaceChildren(h("div", { class: "card" },
+      h("h2", { text: "Products not linked to a doctor" }),
+      h("p", { class: "hint", text: "These are not shown to any doctor. Assign each one to a doctor, or delete it." }),
+      old.map(p => {
+        const sel = h("select", { class: "in", "aria-label": "Assign " + p.name + " to" }, docs.map(d => h("option", { value: d.id, text: d.name + (d.place ? " (" + d.place + ")" : "") })));
+        return h("div", { class: "drow" },
+          h("div", { class: "cell name", text: p.name }), h("div", { class: "cell muted", text: plural((p.imageIds || []).length, "slide") }), sel,
+          h("div", { class: "btnrow" },
+            h("button", { type: "button", class: "btn primary sm", text: "Assign", onclick: async () => { try { await S.db.doc("products/" + p.id).update({ doctorId: sel.value }); toast("Product assigned."); } catch (e) { toast(dbMsg(e)); } } }),
+            confirmButton("Delete", "Confirm delete", () => deleteProduct(p), "btn ghost sm")));
+      })));
+  }
+  function renderDocList() {
+    if (S.editDoc && $("#ed-name")) S.editVals = { id: S.editDoc, name: $("#ed-name").value, qual: $("#ed-qual").value, place: $("#ed-place").value };
+    const all = S.docs || [], q = S.dFilter.trim().toLowerCase();
+    const list = all.filter(d => !q || [d.name, d.qual, d.place].join(" ").toLowerCase().includes(q));
+    $("#dCount").textContent = all.length ? "(" + all.length + ")" : "";
+    $("#dTools").replaceChildren(all.length ? confirmButton("Delete all", "Confirm: delete all", deleteAllDoctors, "btn ghost sm") : null);
+    $("#dList").replaceChildren(
+      !all.length ? h("p", { class: "empty", text: "No doctors yet. Add one above or import a CSV file." })
+        : !list.length ? h("p", { class: "empty", text: "No doctors match that filter." })
+          : h("div", {}, list.map(docRow)));
+    renderLegacy();
+  }
+  $("#dFilter").addEventListener("input", e => { S.dFilter = e.target.value; renderDocList(); });
+
+  /* ---------- settings: products ---------- */
+  const EXT = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
+  const OK_TYPE = /^image\/(png|jpeg|gif|webp|svg\+xml)$/;
+  async function prepare(file) {
+    if (file.type === "image/svg+xml" || file.type === "image/gif") return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      let max = 1600, q = 0.82, blob = null;
+      for (let t = 0; t < 5; t++) {
+        const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(bmp, 0, 0, c.width, c.height);
+        blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+        if (blob && blob.size < 650000) break;
+        max = Math.round(max * 0.8); q = Math.max(0.6, q - 0.06);
+      }
+      if (bmp.close) bmp.close();
+      return blob || file;
+    } catch (e) { return file; }
+  }
+  function typeOpt(blob, file) {
+    if (OK_TYPE.test(blob.type)) return undefined;
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    return EXT[ext] ? { type: EXT[ext] } : undefined;
+  }
+  const sortFiles = files => files.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  function setStatus(t) { const s = $("#pStatus"); s.textContent = t || ""; s.hidden = !t; }
+
+  async function uploadAll(files) {
+    const ids = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        setStatus("Uploading image " + (i + 1) + " of " + files.length + "…");
+        const blob = await prepare(files[i]);
+        const r = await S.assets.upload(blob, typeOpt(blob, files[i]));
+        ids.push(r.id);
+      }
+      return ids;
+    } catch (e) {
+      await Promise.allSettled(ids.map(id => S.assets.delete(id)));
+      throw e;
+    } finally { setStatus(""); }
+  }
+
+  const current = p => (S.prods || []).find(x => x.id === p.id) || p;
+  async function renameProduct(p, value, input) {
+    const name = value.trim();
+    if (!name) { input.value = p.name; toast("Product name cannot be empty."); return; }
+    if (name === p.name) return;
+    try { await S.db.doc("products/" + p.id).update({ name }); } catch (e) { input.value = p.name; toast(dbMsg(e)); }
+  }
+  async function addImages(p, files, input) {
+    input.value = "";
+    if (!files.length) return;
+    if (S.uploading) { toast("Wait for the current upload to finish."); return; }
+    S.uploading = true;
+    try {
+      const ids = await uploadAll(sortFiles(files));
+      try { await S.db.doc("products/" + p.id).update({ imageIds: (current(p).imageIds || []).concat(ids) }); }
+      catch (err) { await Promise.allSettled(ids.map(id => S.assets.delete(id))); throw err; }
+      toast(plural(ids.length, "image") + " added.");
+    } catch (err) { toast(err && err.code === "invalid_argument" ? dbMsg(err) : uploadMsg(err)); }
+    finally { S.uploading = false; }
+  }
+  async function moveImage(p, i, dir) {
+    const cur = (current(p).imageIds || []).slice(), j = i + dir;
+    if (j < 0 || j >= cur.length) return;
+    [cur[i], cur[j]] = [cur[j], cur[i]];
+    try { await S.db.doc("products/" + p.id).update({ imageIds: cur }); } catch (e) { toast(dbMsg(e)); }
+  }
+  async function removeImage(p, i) {
+    const cur = (current(p).imageIds || []).slice();
+    const id = cur[i];
+    if (!id) return;
+    cur.splice(i, 1);
+    try {
+      await S.db.doc("products/" + p.id).update({ imageIds: cur });
+      Promise.resolve().then(() => S.assets.delete(id)).catch(() => {});
+    } catch (e) { toast(dbMsg(e)); }
+  }
+  async function deleteProduct(p) {
+    const ids = (current(p).imageIds || []).slice();
+    try {
+      await S.db.doc("products/" + p.id).delete();
+      await Promise.allSettled(ids.map(id => S.assets.delete(id)));
+      toast("Product deleted.");
+    } catch (e) { toast(dbMsg(e)); }
+  }
+
+  function thumbEl(p, id, i, n) {
+    return h("figure", { class: "thumb" },
+      h("img", { src: blobUrl(id), alt: "Slide " + (i + 1), loading: "lazy", decoding: "async" }),
+      h("figcaption", {},
+        h("span", { class: "idx", text: String(i + 1) }),
+        h("button", { type: "button", class: "mini", "aria-label": "Move slide " + (i + 1) + " earlier", disabled: i === 0, onclick: () => moveImage(p, i, -1), text: "←" }),
+        h("button", { type: "button", class: "mini", "aria-label": "Move slide " + (i + 1) + " later", disabled: i === n - 1, onclick: () => moveImage(p, i, 1), text: "→" }),
+        confirmButton("×", "Remove?", () => removeImage(p, i), "mini rm")));
+  }
+  function prodCard(p) {
+    const imgs = p.imageIds || [];
+    const fid = "pa-" + p.id, nid = "pn-" + p.id;
+    const nameIn = h("input", { id: nid, class: "in", type: "text", value: p.name });
+    nameIn.addEventListener("change", () => renameProduct(p, nameIn.value, nameIn));
+    const fileIn = h("input", { id: fid, class: "sr", type: "file", accept: "image/*", multiple: true });
+    fileIn.addEventListener("change", () => addImages(p, [...fileIn.files], fileIn));
+    return h("article", { class: "card pcard" },
+      h("div", { class: "pc-head" },
+        h("div", { class: "field" }, h("label", { for: nid, text: "Product name" }), nameIn),
+        h("div", { class: "btnrow" },
+          h("span", { class: "filebtn" }, fileIn, h("label", { class: "btn ghost sm", for: fid, text: "Add images" })),
+          confirmButton("Delete product", "Confirm delete", () => deleteProduct(p), "btn ghost sm"))),
+      h("p", { class: "hint", text: plural(imgs.length, "slide") + ". Use the arrows to change the order." }),
+      h("div", { class: "thumbs" }, imgs.map((id, i) => thumbEl(p, id, i, imgs.length))));
+  }
+  /* ---------- data + boot ---------- */
+  function onDocs() { renderFilters(); renderResults(); renderDocList(); renderNote(); }
+  function onProds() { renderResults(); renderDocList(); renderNote(); }
+
+  let unsubs = [];
+  function subscribe() {
+    const timer = setTimeout(() => { if (S.docs === null || S.prods === null) { S.slow = true; renderNote(); } }, 10000);
+    const loaded = () => { if (S.docs !== null && S.prods !== null) { clearTimeout(timer); S.slow = false; renderNote(); } };
+    const onErr = () => { S.dbError = true; renderNote(); };
+    unsubs.push(S.db.collection("doctors").onSnapshot(snap => {
+      S.docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort(byName);
+      onDocs(); loaded();
+    }, onErr));
+    unsubs.push(S.db.collection("assets").onSnapshot(snap => {
+      const m = {}; snap.docs.forEach(d => { m[d.id] = d.data().dataUrl; });
+      S.assetMap = m; onProds();
+    }, onErr));
+    unsubs.push(S.db.collection("products").onSnapshot(snap => {
+      S.prods = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || byName(a, b));
+      onProds(); loaded();
+    }, onErr));
+  }
+
+  async function boot() {
+    const fb = window.vaFirebase !== undefined ? window.vaFirebase
+      : await new Promise(r => addEventListener("va-ready", () => r(window.vaFirebase), { once: true }));
+    if (!fb) { S.capsReady = true; $("#authBtn").hidden = true; renderManage(); renderNote(); return; }
+    const dlg = $("#loginDlg"), err = $("#lgErr");
+    $("#authBtn").addEventListener("click", () => {
+      if (fb.user()) { fb.signOut(); return; }
+      err.hidden = true; $("#lgPass").value = ""; dlg.showModal(); $("#lgUser").focus();
+    });
+    $("#lgCancel").addEventListener("click", () => dlg.close());
+    $("#loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const go = $("#lgGo"); go.disabled = true; err.hidden = true;
+      try { await fb.signIn($("#lgUser").value, $("#lgPass").value); dlg.close(); }
+      catch (ex) {
+        const c = ex && ex.code;
+        err.textContent = (c === "auth/network-request-failed") ? "No internet connection." :
+          (c === "auth/too-many-requests") ? "Too many attempts. Wait a few minutes." : "Wrong username or password.";
+        err.hidden = false;
+      }
+      go.disabled = false;
+    });
+    fb.onAuth(user => {
+      unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = [];
+      S.docs = null; S.prods = null; S.assetMap = {}; S.dbError = false; S.slow = false;
+      S.db = user ? fb.db : null; S.assets = user ? fb.assets : null; S.capsReady = true;
+      $("#authBtn").textContent = user ? "Sign out" : "Sign in";
+      $("#authWho").textContent = user ? (user.email || "") : "";
+      if (user) subscribe();
+      if (!user && location.hash === "#manage") history.replaceState(null, "", "#find");
+      onDocs(); setView();
+    });
+  }
+
+  window.addEventListener("hashchange", setView);
+  renderFilters(); renderResults(); renderNote(); renderDocList(); renderNewProds();
+  setView();
+  boot();
+})();
+</script>
+
+<script type="module">
+  // >>> PASTE YOUR FIREBASE WEB APP CONFIG HERE (Firebase console > Project settings > Your apps) <<<
+  const firebaseConfig = {
+    apiKey: "AIzaSyBzapDTXOmhN2k1Yg9o3Vvqn4qomqRQeQI",
+    authDomain: "visualaid-81189.firebaseapp.com",
+    projectId: "visualaid-81189",
+    storageBucket: "visualaid-81189.firebasestorage.app",
+    messagingSenderId: "517018598952",
+    appId: "1:517018598952:web:7f394aed68eda60eba7f1d"
+  };
+  // Username "admin" is turned into admin@visualaid.local for Firebase. A fixed suffix is added to the
+  // typed password so short passwords (like "admin") meet Firebase's 6-character minimum.
+  const EMAIL_DOMAIN = "visualaid.local", PW_SUFFIX = "_va";
+  const V = "10.14.1", B = "https://www.gstatic.com/firebasejs/" + V + "/";
+  try {
+    const { initializeApp } = await import(B + "firebase-app.js");
+    const A = await import(B + "firebase-auth.js");
+    const F = await import(B + "firebase-firestore.js");
+    const app = initializeApp(firebaseConfig);
+    const auth = A.getAuth(app);
+    const fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+    const toDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    window.vaFirebase = {
+      user: () => auth.currentUser,
+      onAuth: cb => A.onAuthStateChanged(auth, cb),
+      signIn: (user, pass) => A.signInWithEmailAndPassword(auth, user.trim().toLowerCase() + "@" + EMAIL_DOMAIN, pass + PW_SUFFIX),
+      signOut: () => A.signOut(auth),
+      db: {
+        collection: n => ({
+          add: async data => { const r = await F.addDoc(F.collection(fs, n), data); return { id: r.id }; },
+          onSnapshot: (ok, err) => F.onSnapshot(F.collection(fs, n), ok, err)
+        }),
+        doc: path => ({ update: d => F.updateDoc(F.doc(fs, path), d), delete: () => F.deleteDoc(F.doc(fs, path)) })
+      },
+      assets: {
+        upload: async (blob, opt) => {
+          const type = (opt && opt.type) || blob.type || "image/jpeg";
+          const dataUrl = await toDataUrl(opt && opt.type ? new Blob([blob], { type }) : blob);
+          if (dataUrl.length > 950000) { const e = new Error("too large"); e.code = "too_large"; throw e; }
+          const r = await F.addDoc(F.collection(fs, "assets"), { dataUrl, type, createdAt: Date.now() });
+          return { id: r.id };
+        },
+        delete: id => F.deleteDoc(F.doc(fs, "assets/" + id))
+      }
+    };
+  } catch (e) { console.error("Firebase failed to load", e); window.vaFirebase = null; }
+  dispatchEvent(new Event("va-ready"));
+</script>
+
+</body></html>
